@@ -4,7 +4,12 @@ description: 从讲座/课程/会议录像中抽取分享者的 PPT 页面截图
 agent_created: true
 ---
 
-# Video PPT Extractor — 视频 PPT 页面抽取
+# Video PPT Extractor — 视频 PPT 页面抽取（DSH / WorkBuddy）
+
+> **DSH 用户**：本仓库可作为 DSH 用户级 skill，放到
+> `~/.dsh/skills/video-ppt-extractor/`（符号链接或复制皆可）。
+> DSH 中用 `read_image` 看图、用 `present` 交付文件；下文里“Read 图墙”等
+> WorkBuddy 写法按这个对应替换即可。Python 依赖装在隔离 venv 里，见「环境准备」。
 
 ## 概述
 
@@ -25,6 +30,13 @@ agent_created: true
      ln -sf <该目录>/ffprobe /opt/homebrew/bin/ffprobe
      ```
 2. **Python 依赖**：opencv-python-headless、numpy、Pillow（建议装入隔离 venv，勿全局安装）。
+   **DSH 本机已经准备好**：`~/.dsh/venvs/video-ppt-extractor/bin/python`。
+   新机器/需要重建时：
+   ```bash
+   python3 -m venv ~/.dsh/venvs/video-ppt-extractor
+   ~/.dsh/venvs/video-ppt-extractor/bin/python -m pip install -r <skill-dir>/requirements.txt
+   ```
+   下文 `<venv-python>` 在 DSH 上就是 `~/.dsh/venvs/video-ppt-extractor/bin/python`。
 
 ## 工作流程
 
@@ -46,14 +58,15 @@ agent_created: true
 
 ### 第 2 步：VLM 语义把关（Agent 亲自执行）
 
-逐张 Read 图墙（每次 2–4 张），对每个候选编号判定三类：
+逐张查看图墙（每次 2–4 张；DSH 用 `read_image` 工具），对每个候选编号判定三类：
 
 - **保留**：完整 PPT 页（含封面、章节页、结尾致谢页）
 - **剔除**：摄像头特写、讨论画面、转场、桌面等非 PPT 内容
 - **疑似中间态**：淡入/淡出到一半、动画进行中的帧（特征：整体发白/叠影/文字残缺）
 
 把关要点：
-- 图墙缩略图足以判断页面类别；对疑似中间态或文字需确认的候选，单独 Read 候选原图复核。
+- 图墙缩略图足以判断页面类别；对疑似中间态或文字需确认的候选，单独用 `read_image`
+  查看候选原图复核。
 - 若某候选判为中间态但该页值得保留：丢弃该候选，改用 `ffmpeg -ss <中间态时间+3s> -i VIDEO -frames:v 1` 手动补一张稳定帧。
 
 ### 第 3 步：导出成品
@@ -78,7 +91,9 @@ agent_created: true
 
 ### 第 4 步：交付
 
-用 present_files 交付：成品 zip + 1–2 张代表性截图；向用户报告总页数、剔除内容类别（如"问答环节 102 张摄像头画面已滤除"）及疑似中间态的处理情况。
+用当前平台的交付工具交付（DSH 用 `present` 工具，WorkBuddy 用 `present_files`）：
+成品 zip + 1–2 张代表性截图；向用户报告总页数、剔除内容类别（如"问答环节 102 张
+摄像头画面已滤除"）及疑似中间态的处理情况。
 
 ## 参数与阈值
 

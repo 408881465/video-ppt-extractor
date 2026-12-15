@@ -1,6 +1,6 @@
 # video-ppt-extractor
 
-从讲座/课程/会议录像中抽取分享者的 PPT 页面截图的 WorkBuddy 技能。
+从讲座/课程/会议录像中抽取分享者的 PPT 页面截图的 agent skill，WorkBuddy 与 DSH 都可以使用。
 
 三级流水线：**ffmpeg 均匀采样 → 像素聚类筛候选 → VLM 看图墙语义把关**，
 产出按时间命名的全分辨率截图。
@@ -13,13 +13,38 @@
 
 ## 安装
 
+### WorkBuddy
+
 将本仓库（或 zip）放入 WorkBuddy 技能目录：
 
 ```
 ~/.workbuddy/skills/video-ppt-extractor/
 ```
 
-依赖：`ffmpeg`（命令行）+ Python 包 `opencv-python-headless`、`numpy`（建议隔离 venv）。
+### DSH
+
+把仓库放到 DSH 的用户级 skill 目录（或符号链接过去）：
+
+```bash
+git clone https://github.com/408881465/video-ppt-extractor.git \
+    ~/.dsh/skills/video-ppt-extractor
+# 或者已有 clone：ln -s <clone路径> ~/.dsh/skills/video-ppt-extractor
+```
+
+DSH 用 `read_image` 查看候选/图墙图片、用 `present` 交付文件；`SKILL.md` 中已写好对照。
+
+### Python 依赖
+
+需要 `ffmpeg`（命令行）和 Python 包 `opencv-python-headless`、`numpy`、`Pillow`。
+建议隔离 venv。DSH 本机已准备好：
+`~/.dsh/venvs/video-ppt-extractor/bin/python`。新机器可这样重建：
+
+```bash
+python3 -m venv ~/.dsh/venvs/video-ppt-extractor
+~/.dsh/venvs/video-ppt-extractor/bin/python -m pip install -r requirements.txt
+```
+
+下文命令里的 `<venv-python>` 在 DSH 上就是这个 venv 的 python。
 
 ## 使用
 
